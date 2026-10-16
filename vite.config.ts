@@ -37,6 +37,15 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  // 本地端口写死在专属段 6260–6269(全局登记表),被占用即报错退出,禁止自动漂移
+  server: {
+    port: 6260,
+    strictPort: true,
+  },
+  preview: {
+    port: 6261,
+    strictPort: true,
+  },
   // vite-ssg 预渲染选项
   ssgOptions: {
     script: 'async',

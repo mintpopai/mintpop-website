@@ -33,6 +33,18 @@ mise run down        # 停止并移除部署容器
 mise run release 0.2.0 "本次更新说明"   # 发版：改版本号→提交→打 tag→推送
 ```
 
+### 本地端口
+
+本项目在本机占用专属端口段 `6260–6269`：
+
+| 端口      | 用途                               |
+| --------- | ---------------------------------- |
+| 6260      | 开发服务器（`mise run run`）       |
+| 6261      | 生产构建预览（`mise run preview`） |
+| 6262–6269 | 预留                               |
+
+端口写死在 `vite.config.ts`（`strictPort: true`），被占用时报错退出，不允许自动换端口。
+
 ### docker compose 部署
 
 部署机只拉取 CI 已发布的镜像运行（`docker-compose.yml` 不含 `build:`，本地构建用 `mise run image`）：
