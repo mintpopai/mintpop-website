@@ -55,11 +55,12 @@ export const SEO: Record<SeoRouteKey, SeoEntry> = {
       [Locale.EN]: {
         title: 'Contact — MintPop',
         description:
-          'Contact MintPop — email support and Telegram group for billing, account, credit-limit, and compliance questions.',
+          'Contact MintPop — email support, Discord community, Feishu group and WeChat for billing, account, credit-limit, and compliance questions.',
       },
       [Locale.ZH]: {
         title: '联系我们 — MintPop',
-        description: '联系 MintPop——邮件支持与 Telegram 群，解答账单、账户、额度与合规相关问题。',
+        description:
+          '联系 MintPop——邮件支持、Discord 社区、飞书群与微信，解答账单、账户、额度与合规相关问题。',
       },
     },
   },

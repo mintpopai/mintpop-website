@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 
-// 嵌在描述句内的「点击复制号码」按钮（QQ 群号、微信号共用）：成功后短暂展示对勾反馈
+// 嵌在描述句内的「点击复制号码」按钮（如微信号）：成功后短暂展示对勾反馈
 const props = defineProps<{
   value: string
   label: string

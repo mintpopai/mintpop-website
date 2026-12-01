@@ -8,7 +8,7 @@ import { createAppI18n } from '@/locales'
 import { routes } from '@/router'
 import ContactView from '@/views/ContactView.vue'
 
-// 组件级守护：联系页暴露邮件支持、Telegram 群链接与微信二维码三个渠道；
+// 组件级守护：联系页并列暴露邮件支持、Discord 社区、飞书群与微信（企业与团队）四个渠道；
 // 个人账号 @Mintpop_Jack 已按需求移除，断言防止回潮
 async function mountAt(path: string) {
   const router = createRouter({ history: createMemoryHistory(), routes })
@@ -30,55 +30,37 @@ describe('ContactView 联系渠道', () => {
     expect(mail.text()).toBe('support@mintpop.ai')
   })
 
-  it('Telegram 卡片是指向群邀请链接的新窗口外链', async () => {
+  it('Discord 卡片是指向社区邀请链接的新窗口外链', async () => {
     const wrapper = await mountAt('/contact')
-    const tg = wrapper.find('a.tg-link')
-    expect(tg.attributes('href')).toBe('https://t.me/+NpAwBIWXs8FkMzVh')
-    expect(tg.attributes('target')).toBe('_blank')
-    expect(tg.attributes('rel')).toBe('noopener')
+    const dc = wrapper.find('a.discord-link')
+    expect(dc.attributes('href')).toBe('https://discord.gg/DGzCSb8MjY')
+    expect(dc.attributes('target')).toBe('_blank')
+    expect(dc.attributes('rel')).toBe('noopener')
   })
 
-  it('微信卡片渲染二维码图片并带无障碍替代文本', async () => {
+  it('飞书群与微信二维码同时并列展示，不再有切换按钮', async () => {
     const wrapper = await mountAt('/contact')
-    const qr = wrapper.find('img.im-qr')
-    expect(qr.attributes('src')).toContain('wechat-qr')
-    expect(qr.attributes('alt')).toBe('MintPop WeChat QR code')
+    expect(wrapper.findAll('button.im-tab')).toHaveLength(0)
+    const feishu = wrapper.find('img.qr-img--feishu')
+    expect(feishu.attributes('src')).toContain('feishu-qr')
+    expect(feishu.attributes('alt')).toBe('MintPop Feishu group QR code')
+    const wechat = wrapper.find('img.qr-img--wechat')
+    expect(wechat.attributes('src')).toContain('wechat-qr')
+    expect(wechat.attributes('alt')).toBe('MintPop WeChat QR code')
   })
 
-  it('IM 卡片默认展示微信渠道，微信 tab 处于按下态', async () => {
-    const wrapper = await mountAt('/contact')
-    const tabs = wrapper.findAll('button.im-tab')
-    expect(tabs).toHaveLength(2)
-    expect(tabs[0]!.attributes('aria-pressed')).toBe('true')
-    expect(tabs[1]!.attributes('aria-pressed')).toBe('false')
-    expect(wrapper.find('img.im-qr').attributes('src')).toContain('wechat-qr')
-  })
-
-  it('点击 QQ tab 切换为 QQ 群二维码，并展示群号', async () => {
-    const wrapper = await mountAt('/contact')
-    const tabs = wrapper.findAll('button.im-tab')
-    await tabs[1]!.trigger('click')
-    await flushPromises()
-    const qr = wrapper.find('img.im-qr')
-    expect(qr.attributes('src')).toContain('qq-qr')
-    expect(qr.attributes('alt')).toBe('MintPop QQ group QR code')
-    expect(tabs[1]!.attributes('aria-pressed')).toBe('true')
-    expect(tabs[0]!.attributes('aria-pressed')).toBe('false')
-    expect(wrapper.text()).toContain('1063651825')
-  })
-
-  it('QQ 群号是可点击复制的按钮，点击后写入剪贴板并给出已复制反馈', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  it('Telegram 与 QQ 渠道已移除', async () => {
     const wrapper = await mountAt('/zh/contact')
-    await wrapper.findAll('button.im-tab')[1]!.trigger('click')
-    await flushPromises()
-    const btn = wrapper.find('button.copy-id')
-    expect(btn.text()).toContain('1063651825')
-    await btn.trigger('click')
-    await flushPromises()
-    expect(writeText).toHaveBeenCalledWith('1063651825')
-    expect(btn.classes()).toContain('copy-id--done')
+    expect(wrapper.html()).not.toContain('t.me/')
+    expect(wrapper.text()).not.toContain('Telegram')
+    expect(wrapper.text()).not.toContain('QQ')
+  })
+
+  it('微信卡片标明企业与团队用途，并提示添加好友时备注企业或团队名称', async () => {
+    const wrapper = await mountAt('/zh/contact')
+    const card = wrapper.find('.card--wechat')
+    expect(card.find('.tag').text()).toBe('企业与团队')
+    expect(card.find('.note').text()).toBe('添加好友时请备注企业或团队名称')
   })
 
   it('微信说明里展示可点击复制的微信号', async () => {
@@ -92,17 +74,6 @@ describe('ContactView 联系渠道', () => {
     await flushPromises()
     expect(writeText).toHaveBeenCalledWith('Mintpop_ai')
     expect(btn.classes()).toContain('copy-id--done')
-  })
-
-  it('切到 QQ 后可再切回微信', async () => {
-    const wrapper = await mountAt('/contact')
-    const tabs = wrapper.findAll('button.im-tab')
-    await tabs[1]!.trigger('click')
-    await flushPromises()
-    await tabs[0]!.trigger('click')
-    await flushPromises()
-    expect(wrapper.find('img.im-qr').attributes('src')).toContain('wechat-qr')
-    expect(wrapper.text()).not.toContain('1063651825')
   })
 
   it('页面不出现个人账号 Mintpop_Jack', async () => {
